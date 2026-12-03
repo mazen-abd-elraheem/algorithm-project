@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AlgoPulse | Python Algorithm Visualizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/app.css" />
+</head>
+<body>
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+  <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Deep Navy Control Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Algorithm Controls">
+      <div class="brand-header">
+        <div class="brand-mark">
+          <div class="brand-icon mono" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="4 17 10 11 4 5" />
+              <line x1="12" y1="19" x2="20" y2="19" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">AlgoPulse</h1>
+            <p class="brand-subtitle">Python yield engine</p>
+          </div>
+        </div>
+        <button id="close-sidebar-btn" class="icon-btn-navy hidden" type="button" aria-label="Close sidebar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Mode Switcher -->
+      <section class="sidebar-section">
+        <div class="section-label">
+          <span>Workspace mode</span>
+          <span id="ws-status" class="ws-chip mono">LIVE</span>
+        </div>
+        <div class="mode-grid" role="tablist" aria-label="Visualization modes">
+          <button class="mode-btn active" data-mode="sort" type="button" role="tab" aria-selected="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            Sort Studio
+          </button>
+          <button class="mode-btn" data-mode="compare" type="button" role="tab" aria-selected="false">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="16" rx="1"/><rect x="14" y="4" width="7" height="16" rx="1"/></svg>
+            Side-by-Side
+          </button>
+          <button class="mode-btn" data-mode="grid" type="button" role="tab" aria-selected="false">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            Pathfinding
+          </button>
+          <button class="mode-btn" data-mode="custom" type="button" role="tab" aria-selected="false">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            Custom Code
+          </button>
+        </div>
+      </section>
+
+      <!-- Algorithm & Data Config -->
+      <section id="sort-controls-card" class="sidebar-section">
+        <div class="section-label"><span>Algorithm and dataset</span></div>
+
+        <div id="single-algo-field" class="field-group">
+          <label class="field-row" for="algo-select"><span>Algorithm</span></label>
+          <select id="algo-select" class="navy-select"></select>
+        </div>
+
+        <div id="compare-algo-fields" class="field-group hidden">
+          <label class="field-row" for="left-algo-select"><span>Left algorithm</span></label>
+          <select id="left-algo-select" class="navy-select"></select>
+          <label class="field-row" for="right-algo-select" style="margin-top:4px;"><span>Right algorithm</span></label>
+          <select id="right-algo-select" class="navy-select"></select>
+        </div>
+
+        <div id="grid-algo-field" class="field-group hidden">
+          <label class="field-row" for="grid-algo-select"><span>Pathfinder</span></label>
+          <select id="grid-algo-select" class="navy-select"></select>
+        </div>
+
+        <div id="sort-dataset-fields" class="field-group">
+          <div class="field-row">
+            <span>Array size</span>
+            <span id="size-readout" class="mono readout-pill">36</span>
+          </div>
+          <input id="size-slider" class="navy-range" type="range" min="8" max="100" value="36" aria-label="Array size" />
+
+          <label class="field-row" for="dist-select" style="margin-top:4px;"><span>Distribution</span></label>
+          <select id="dist-select" class="navy-select">
+            <option value="random">Uniform random</option>
+            <option value="nearly">Nearly sorted</option>
+            <option value="reversed">Reversed (worst case)</option>
+            <option value="unique">Few unique values</option>
+          </select>
+
+          <div class="field-row" style="margin-top:4px;"><span>Renderer</span></div>
+          <div class="segmented" role="group" aria-label="Element shape">
+            <button id="shape-bars-btn" class="seg-btn active" type="button">Bars</button>
+            <button id="shape-bubbles-btn" class="seg-btn" type="button">Bubbles</button>
+          </div>
+
+          <button id="regen-btn" class="btn-navy-primary" type="button" style="margin-top:6px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            Generate dataset
+          </button>
+        </div>
+      </section>
+
+      <!-- Speed & Sonification -->
+      <section class="sidebar-section">
+        <div class="section-label"><span>Playback and audio</span></div>
+
+        <div class="field-group">
+          <div class="field-row">
+            <span>Step delay</span>
+            <span id="speed-readout" class="mono readout-pill">35 ms</span>
+          </div>
+          <input id="speed-slider" class="navy-range" type="range" min="4" max="350" value="35" aria-label="Step delay in milliseconds" />
+        </div>
+
+        <div class="field-row">
+          <span>Sonification</span>
+          <button id="audio-toggle-btn" class="seg-btn active audio-pill" type="button">
+            ON
+          </button>
+        </div>
+
+        <div class="field-group">
+          <label class="field-row" for="wave-select"><span>Waveform</span></label>
+          <select id="wave-select" class="navy-select">
+            <option value="sine">Sine (pure harmonic)</option>
+            <option value="triangle">Triangle (warm soft)</option>
+            <option value="square">Square (synth pulse)</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Live Pseudocode Trace -->
+      <section class="sidebar-section trace-card">
+        <div class="section-label">
+          <span>Execution trace</span>
+          <span class="mono" style="color:#38BDF8;">yield</span>
+        </div>
+        <ul id="trace-list" class="trace-list"></ul>
+      </section>
+    </aside>
+
+    <!-- Crisp White Main Workspace -->
+    <main class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobile-menu-btn" class="mobile-menu-btn" type="button" aria-label="Open controls">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+          <div class="title-block">
+            <h2 id="view-title" class="page-title">Sorting Studio</h2>
+            <p id="view-subtitle" class="page-desc">Step through Python generators with O(1) history rewind.</p>
+          </div>
+        </div>
+        <div class="status-pill" title="Current generator state">
+          <span id="status-dot" class="status-dot"></span>
+          <span id="status-text" class="mono status-label-text">Ready</span>
+        </div>
+      </header>
+
+      <!-- Bento Live Complexity & Metrics Bar -->
+      <section class="bento-stats" aria-label="Complexity and step metrics">
+        <div class="stat-card navy-tint">
+          <span class="stat-label">Time complexity</span>
+          <span id="metric-time" class="stat-value mono">O(N²)</span>
+          <span id="metric-best" class="stat-sub mono">Best: O(N)</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Space and stability</span>
+          <span id="metric-space" class="stat-value mono">O(1)</span>
+          <span id="metric-stable" class="stat-sub">Stable: Yes</span>
+        </div>
+        <div class="stat-card">
+          <span id="metric-label-1" class="stat-label">Current step</span>
+          <span id="metric-step" class="stat-value mono">0</span>
+          <span id="metric-cached" class="stat-sub mono">Cached: 1</span>
+        </div>
+        <div class="stat-card">
+          <span id="metric-label-2" class="stat-label">Comparisons</span>
+          <span id="metric-comparisons" class="stat-value mono">0</span>
+          <span class="stat-sub">Element checks</span>
+        </div>
+        <div class="stat-card">
+          <span id="metric-label-3" class="stat-label">Swaps and writes</span>
+          <span id="metric-swaps" class="stat-value mono">0</span>
+          <span class="stat-sub">Array mutations</span>
+        </div>
+        <div class="stat-card">
+          <span id="metric-label-4" class="stat-label">Array accesses</span>
+          <span id="metric-accesses" class="stat-value mono">0</span>
+          <span class="stat-sub">Reads and writes</span>
+        </div>
+      </section>
+
+      <!-- Main Stage -->
+      <section class="stage-card">
+        <div class="stage-header">
+          <div id="complexity-badges" class="complexity-strip">
+            <span id="algo-badge-name" class="badge badge-navy">Bubble Sort</span>
+            <span id="algo-badge-desc" class="badge badge-desc">Scrub the timeline or step through states.</span>
+          </div>
+          <div id="sort-legend" class="legend-strip">
+            <span class="legend-item"><span class="swatch" style="background:var(--state-normal);"></span>Default</span>
+            <span class="legend-item"><span class="swatch" style="background:var(--state-comparing);"></span>Comparing</span>
+            <span class="legend-item"><span class="swatch" style="background:var(--state-swapping);"></span>Swapping</span>
+            <span class="legend-item"><span class="swatch" style="background:var(--state-pivot);"></span>Pivot</span>
+            <span class="legend-item"><span class="swatch" style="background:var(--state-sorted);"></span>Sorted</span>
+          </div>
+          <div id="grid-legend" class="legend-strip hidden">
+            <span class="legend-item"><span class="swatch" style="background:#0A192F;"></span>Wall</span>
+            <span class="legend-item"><span class="swatch" style="background:#2563EB;"></span>Start</span>
+            <span class="legend-item"><span class="swatch" style="background:#EF4444;"></span>Target</span>
+            <span class="legend-item"><span class="swatch" style="background:#F59E0B;"></span>Frontier</span>
+            <span class="legend-item"><span class="swatch" style="background:#93C5FD;"></span>Visited</span>
+            <span class="legend-item"><span class="swatch" style="background:#10B981;"></span>Path</span>
+          </div>
+        </div>
+
+        <!-- Mode 1: Single Sorting View -->
+        <div id="single-sort-view" class="canvas-wrap stage-loading">
+          <canvas id="main-sort-canvas"></canvas>
+        </div>
+
+        <!-- Mode 2: Side-by-Side Comparison View -->
+        <div id="compare-view" class="compare-grid hidden">
+          <div class="compare-pane">
+            <div class="compare-pane-head">
+              <span id="left-title" class="badge badge-navy mono">Bubble Sort</span>
+              <span id="left-stats" class="mono pane-metrics">Step 0 | Cmp 0 | Swp 0</span>
+            </div>
+            <div class="canvas-wrap compare-canvas-wrap">
+              <canvas id="left-sort-canvas"></canvas>
+            </div>
+          </div>
+          <div class="compare-pane">
+            <div class="compare-pane-head">
+              <span id="right-title" class="badge badge-navy mono">Quick Sort</span>
+              <span id="right-stats" class="mono pane-metrics">Step 0 | Cmp 0 | Swp 0</span>
+            </div>
+            <div class="canvas-wrap compare-canvas-wrap">
+              <canvas id="right-sort-canvas"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mode 3: Pathfinding Grid View -->
+        <div id="grid-view" class="grid-view hidden">
+          <div class="grid-toolbar">
+            <div class="tool-group">
+              <button class="tool-btn active" data-grid-tool="wall" type="button">Draw walls</button>
+              <button class="tool-btn" data-grid-tool="erase" type="button">Erase</button>
+              <button class="tool-btn" data-grid-tool="start" type="button">Move start</button>
+              <button class="tool-btn" data-grid-tool="end" type="button">Move target</button>
+            </div>
+            <div class="tool-group">
+              <button id="maze-btn" class="tool-btn" type="button">Generate maze</button>
+              <button id="clear-walls-btn" class="tool-btn" type="button">Clear walls</button>
+            </div>
+          </div>
+          <div class="canvas-wrap grid-canvas-wrap">
+            <canvas id="grid-canvas"></canvas>
+          </div>
+        </div>
+
+        <!-- Mode 4: Custom Python Injection View -->
+        <div id="custom-view" class="custom-split hidden">
+          <div class="editor-card">
+            <div class="editor-header">
+              <span class="mono editor-filename">custom_algorithm.py</span>
+              <div class="preset-strip">
+                <button id="preset-bubble-btn" class="preset-btn" type="button">Bubble</button>
+                <button id="preset-insertion-btn" class="preset-btn" type="button">Insertion</button>
+                <button id="preset-quick-btn" class="preset-btn" type="button">Quick</button>
+                <button id="preset-binary-btn" class="preset-btn" type="button">Binary search</button>
+                <button id="preset-yield-btn" class="preset-btn" type="button">Yield</button>
+              </div>
+            </div>
+            <div class="editor-body">
+              <div id="line-numbers" class="line-numbers">1</div>
+              <textarea id="code-editor" class="code-textarea" spellcheck="false" wrap="off" aria-label="Custom Python algorithm code"></textarea>
+            </div>
+            <div class="editor-footer">
+              <span id="code-validation" class="validation-msg ok">AST Sandbox: Ready</span>
+              <button id="compile-run-btn" class="btn-navy-primary btn-compile" type="button">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                Analyze and run
+              </button>
+            </div>
+          </div>
+          <div class="custom-right-col">
+            <div class="canvas-wrap custom-canvas-wrap">
+              <canvas id="custom-sort-canvas"></canvas>
+            </div>
+            <div id="code-intel-card" class="intel-card">
+              <div class="intel-head">
+                <div class="intel-badges">
+                  <span id="intel-algo" class="badge badge-navy mono">Detected: Bubble Sort</span>
+                  <span id="intel-mode" class="badge mono">Auto-instrumented</span>
+                </div>
+                <span id="intel-empirical-badge" class="badge mono">Empirical: O(N²)</span>
+              </div>
+              <ul id="intel-reasons" class="intel-reasons"></ul>
+              <div id="intel-samples" class="intel-samples mono"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Time-Travel VCR Control Dock -->
+      <footer class="vcr-dock" aria-label="Time-travel controls">
+        <div class="vcr-buttons">
+          <button id="vcr-reset" class="vcr-btn" type="button" title="Reset to step 0 (Home)" aria-label="Reset">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+            <span class="btn-label">Reset</span>
+          </button>
+          <button id="vcr-back" class="vcr-btn" type="button" title="Step backward (Left Arrow)" aria-label="Step backward">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            <span class="btn-label">Back</span>
+          </button>
+          <button id="vcr-play" class="vcr-btn primary" type="button" title="Play or pause (Space)" aria-label="Play or pause">
+            <svg id="play-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <span id="play-label">Play</span>
+          </button>
+          <button id="vcr-forward" class="vcr-btn" type="button" title="Step forward (Right Arrow)" aria-label="Step forward">
+            <span class="btn-label">Forward</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+          <button id="vcr-end" class="vcr-btn" type="button" title="Jump to end" aria-label="Jump to end">
+            <span class="btn-label">End</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+          </button>
+        </div>
+        <div class="timeline-wrap">
+          <input id="timeline-slider" class="timeline-slider" type="range" min="0" max="0" value="0" aria-label="Time-travel history scrubber" />
+          <span id="timeline-readout" class="mono timeline-readout">0 / 0</span>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
